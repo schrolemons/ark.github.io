@@ -15,6 +15,7 @@ import arknightsConfig from "../../../arknights.config.tsx";
 import { directions } from "../../components/store/lineDecoratorStore.ts";
 import {
   viewIndex,
+  informationCount,
   readyToTouch,
 } from "../../components/store/rootLayoutStore.ts";
 
@@ -168,7 +169,9 @@ function BreakingNewsList() {
       .then((data) => {
         setCategory(data.map((item: any) => item.name));
         setData(data);
-      });
+        informationCount.set(data.reduce((sum: number, group: {totalCount?: number}) => sum + (group.totalCount ?? 0), 0));
+      })
+      .catch(() => informationCount.set(null));
   }, []);
 
   return (

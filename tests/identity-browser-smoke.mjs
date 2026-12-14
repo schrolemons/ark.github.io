@@ -31,26 +31,31 @@ try {
   await dialog.waitFor({state: 'hidden'});
   await page.reload(); await page.getByRole('button', {name: '打开个人通行证'}).waitFor();
   await page.waitForTimeout(1600); assert.equal(await dialog.count(), 0);
-  assert.equal(await page.locator('.identity-brand > img').count(), 1);
+  assert.equal(await page.locator('.site-brand img').count(), 1);
   console.log('PASS first visit: opaque, inert, focus trap, blank validation, guest persisted');
 
   await switchIdentity();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('schnie.identity.v1')).kind),'guest');
+  await switchIdentity();
   const longName='一位走过很长很长旅途的来访者'.repeat(4);
   await input.fill(longName); await enter.click();
-  assert.equal(await page.locator('.identity-brand > img').count(), 0);
-  assert.equal(await page.locator('.identity-brand strong').innerText(), longName);
-  const truncation = await page.locator('.identity-brand strong').evaluate(el => ({scroll:el.scrollWidth,width:el.clientWidth,overflow:getComputedStyle(el).textOverflow,color:getComputedStyle(el).color}));
-  assert.ok(truncation.scroll > truncation.width); assert.equal(truncation.overflow,'ellipsis'); assert.equal(truncation.color,'rgb(255, 255, 255)');
+  assert.equal(await page.locator('.site-brand img').count(), 1);
+  assert.equal(await page.locator('.passport-nickname strong').innerText(), longName);
+  const truncation = await page.locator('.passport-nickname strong').evaluate(el => ({scroll:el.scrollWidth,width:el.clientWidth,overflow:getComputedStyle(el).textOverflow,color:getComputedStyle(el).color}));
+  assert.ok(truncation.scroll > truncation.width); assert.equal(truncation.overflow,'ellipsis'); assert.equal(truncation.color,'rgb(238, 240, 241)');
   await page.reload(); await page.waitForTimeout(1600);
-  assert.equal(await dialog.count(),0); assert.equal(await page.locator('.identity-brand strong').innerText(),longName);
+  assert.equal(await dialog.count(),0); assert.equal(await page.locator('.passport-nickname strong').innerText(),longName);
   for (const alias of ['Mosae','墨薛']) {
     await switchIdentity(); await input.fill(alias); await enter.click();
-    assert.equal(await page.locator('.identity-brand > img').count(),1);
-    assert.equal(await page.locator('.identity-brand strong').innerText(),'墨薛');
-    assert.equal(await page.locator('.identity-brand small').innerText(),'Mosae');
-    assert.equal(await page.locator('.identity-brand strong').evaluate(el=>getComputedStyle(el).color),'rgb(216, 189, 112)');
+    assert.equal(await page.locator('.site-brand img').count(),1);
+    assert.equal(await page.locator('.passport-nickname strong').innerText(),'墨薛');
+    assert.equal(await page.locator('.passport-nickname small').innerText(),'MO SAE');
+    assert.equal(await page.locator('.passport-nickname strong').evaluate(el=>getComputedStyle(el).color),'rgb(246, 243, 235)');
+    assert.equal(await page.locator('.passport-nickname small').evaluate(el=>getComputedStyle(el).color),'rgb(225, 200, 135)');
   }
-  console.log('PASS member persistence, ordinary replacement, ellipsis, both special aliases');
+  console.log('PASS member persistence, ordinary nickname, ellipsis, both special aliases');
   await page.locator('.operator-figure').waitFor();
   assert.equal(await page.locator('.thumbnail').count(),4);
   for(const name of ['墨薛','瑞','璃风','樊昕']) {

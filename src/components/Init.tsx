@@ -28,13 +28,13 @@ export function Init() {
         const finish = () => isInitialized.set(true);
         background.onload = finish;
         background.onerror = finish;
-        background.src = '/images/index-bg.jpg';
+        background.src = '/images/ark-poster.webp';
         if (background.complete) finish();
         const timeout = window.setTimeout(finish, 8000);
         return () => { background.onload = null; background.onerror = null; window.clearTimeout(timeout); };
     }, []);
 
-    //TODO: 继续完善init， 目前的做法是等待/images/index-bg.jpg加载完毕
+    //TODO: 继续完善init， 目前的做法是等待/images/ark-poster.webp加载完毕
     const incrementProgress = useCallback(() => {
         setProgress(prevProgress => Math.min(prevProgress + 0.5, 80));
     }, []);
@@ -60,7 +60,7 @@ export function Init() {
                         setLoadedResources(prev => new Set(prev).add(resourceName));
                         incrementProgress();
 
-                        if (resourceName.endsWith('/images/index-bg.jpg')) {
+                        if (resourceName.endsWith('/images/ark-poster.webp')) {
                             isInitialized.set(true);
                             stopObserving();
                             // console.log("背景图片加载成功，停止监控");
@@ -81,7 +81,7 @@ export function Init() {
                     // console.log("已加载成功的资源:", entry.name);
                     setLoadedResources(prev => new Set(prev).add(entry.name));
                     incrementProgress();
-                    if (entry.name.endsWith('/images/index-bg.jpg')) {
+                    if (entry.name.endsWith('/images/ark-poster.webp')) {
                         isInitialized.set(true);
                         stopObserving();
                         // console.log("背景图片已加载成功，停止监控");

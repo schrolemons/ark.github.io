@@ -1,24 +1,17 @@
 import {useStore} from "@nanostores/react";
-import {viewIndex} from "./store/rootLayoutStore.ts";
-import {IconArrow, LogoRhodesIsland} from "./SvgIcons";
-import arknightsConfig from "../../arknights.config.tsx";
+import {viewIndex, isScrollLocked} from "./store/rootLayoutStore";
+import {IconArrow} from "./SvgIcons";
+import config from "../../arknights.config";
 
 export default function ScrollTip() {
-    const $ViewIndex = useStore(viewIndex)
-    const viewIndexInLast = $ViewIndex === arknightsConfig.navbar.items.length - 1;
+    const index = useStore(viewIndex);
+    const locked = useStore(isScrollLocked);
+    const next = config.navbar.items[index + 1];
+    if (!next || locked) return null;
 
-    return <div className={"scroll-tip w-[3rem] absolute left-1/2 bottom-[3.75rem] -translate-x-1/2 z-[4] pointer-events-none"}>
-        <div className={"flex flex-col items-center transition-opacity duration-300"
-            + ($ViewIndex === 0 || " opacity-0")}>
-         
-        </div>
-        <div className={"flex flex-col items-center transition-colors duration-300"
-            + ($ViewIndex === 0 ? " text-ark-blue" : " text-[#585858]")
-            + (viewIndexInLast ? " animate-showHide" : " animate-downHide")}>
-            <div className={"text-[.75rem] font-n15eMedium mt-[.25rem]"
-                + (!viewIndexInLast || " opacity-0")}>SCROLL</div>
-            <IconArrow className={"w-[1.25rem] mt-[-.5rem] mb-[-.5rem] pointer-events-none"
-                + (viewIndexInLast ? " -rotate-90" : " rotate-90")} />
-        </div>
-    </div>
+    return <a target="_self" href={next.href} aria-label={`下一页，${next.subtitle}`}
+        className={`scroll-tip absolute left-1/2 bottom-[2.8rem] -translate-x-1/2 z-[4] flex flex-col items-center justify-center min-w-[44px] min-h-[44px] transition-colors hover:text-ark-gold drop-shadow-md ${index === 0 ? 'text-ark-gold' : 'text-white/70'}`}>
+        <span className="text-[.75rem] font-n15eMedium">SCROLL</span>
+        <span className="motion-safe:animate-downHide"><IconArrow aria-hidden="true" className="w-[1.25rem] -my-[.5rem] rotate-90" /></span>
+    </a>;
 }

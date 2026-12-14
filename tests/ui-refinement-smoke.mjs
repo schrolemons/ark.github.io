@@ -34,9 +34,10 @@ try {
   });
   await page.getByLabel('称呼 YOUR NAME').fill('墨薛');
   await page.getByRole('button',{name:'以此称呼进入'}).click();
-  await check('special bilingual name stays on one line', async () => {
-    const a=await page.locator('.identity-brand strong').boundingBox(), b=await page.locator('.identity-brand small').boundingBox();
-    assert.ok(Math.abs(a.y+a.height/2-b.y-b.height/2)<8);
+  await check('special bilingual name fits the brand area', async () => {
+    const a=await page.locator('.passport-nickname strong').boundingBox(), b=await page.locator('.passport-nickname small').boundingBox();
+    const tools=await page.locator('.header-tools').boundingBox();
+    for(const rect of [a,b]) assert.ok(rect.width>0 && rect.x+rect.width<tools.x && rect.y+rect.height<76);
   });
   await check('vertical phone swipe changes root section', async () => {
     await swipe('.home-view'); assert.match(page.url(), /#information/);
@@ -56,13 +57,13 @@ try {
     assert.ok(roster.y < desc.y); assert.ok(roster.y+roster.height<844);
   });
   await page.getByRole('button',{name:'打开个人通行证'}).click();
-  await page.locator('.owner-overlay[data-open="true"] .passport-label').first().waitFor();
-  await check('special passport has archive marker and video controls', async () => {
-    assert.ok(await page.getByText('SCHNIE ARCHIVE',{exact:true}).isVisible());
+  await page.locator('#owner-passport[open] #passport-title').first().waitFor();
+  await check('special passport has a name, code, video and personal links', async () => {
+    assert.ok(await page.locator('.passport-name').getByText('墨薛',{exact:true}).isVisible());
     assert.ok(await page.getByText('009',{exact:true}).isVisible());
     await page.getByRole('button',{name:/播放.*SCHNIE/}).click({timeout:2500});
     assert.match(await page.locator('.passport-video iframe').getAttribute('src'),/BV1QWYi6MEh3/);
-    assert.ok(await page.getByText('外部信息源',{exact:false}).isVisible());
+    assert.ok(await page.getByRole('navigation',{name:'个人链接'}).isVisible());
   });
   await page.getByRole('button',{name:'关闭个人通行证'}).click();
   await check('closing passport unmounts video',async()=>assert.equal(await page.locator('.passport-video iframe').count(),0));

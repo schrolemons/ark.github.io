@@ -3,7 +3,7 @@ import arknightsConfig from "../../../arknights.config.tsx";
 
 export const viewIndex = atom<number>(0)
 
-// 新增：控制 Footer 是否显示的状态
+export const informationCount = atom<number | null>(null)
 export const isFooterVisible = atom(false); 
 
 // [新增] 用于锁定主页面滚动，当子页面（如Gallery详情）打开时设为 true

@@ -51,13 +51,13 @@ export default function PageTracker() {
 
     if (route.section === 'media' && route.segments[0] === 'visual_archive' && route.segments[1]) return null;
     return <div
-        className="page-tracker w-[10rem] portrait:w-[4rem] absolute top-[44.4444444444%] portrait:top-[auto] right-[7.375rem] portrait:right-[2.875rem] portrait:bottom-[12.5rem] translate-x-1/2 z-[6] whitespace-nowrap leading-[normal] select-none">
+        aria-hidden="true" className="page-tracker pointer-events-none drop-shadow-md w-[10rem] portrait:w-[4rem] absolute top-[44.4444444444%] portrait:top-[auto] right-[7.375rem] portrait:right-[2.875rem] portrait:bottom-[12.5rem] translate-x-1/2 z-[6] whitespace-nowrap leading-[normal] select-none">
         <div ref={nowIndexElement} style={{transitionDuration: nowIndexDuration + "ms"}}
-             className="text-ark-blue text-[5.4rem] portrait:text-[3.6rem] portrait:text-center font-n15eDemiBold leading-[.55] overflow-hidden transition-[opacity,transform]">
+             className="text-ark-blue text-[4.75rem] portrait:text-[3.6rem] portrait:text-center font-n15eDemiBold leading-[1] transition-[opacity,transform]">
             {nowIndex}
         </div>
         <div ref={tinyIndexElement} style={{transitionDuration: tinyIndexDuration + "ms"}}
-             className="mt-[-1.55em] text-right text-[1.125rem] portrait:text-[1rem] portrait:text-center font-benderRegular portrait:writing-rl portrait:absolute portrait:right-0 bottom-0 transition-[opacity,transform]">
+             className="mt-[-3.55em] text-right text-[.95rem] portrait:text-[1rem] portrait:text-center font-benderRegular portrait:writing-rl portrait:absolute portrait:right-0 bottom-0 transition-[opacity,transform]">
             {tinyIndex}
         </div>
         <div ref={microInfoElement} style={{transitionDuration: microInfoDuration + "ms"}}
@@ -65,7 +65,7 @@ export default function PageTracker() {
             {arknightsConfig.pageTracker.microInfo}
         </div>
         <div ref={labelElement} style={{transitionDuration: labelElementDuration + "ms"}}
-             className="text-right portrait:text-center text-[1.125rem] portrait:text-[.625rem] font-n15eDemiBold tracking-widest portrait:absolute portrait:right-[1.5rem] portrait:bottom-0 portrait:writing-rl transition-[opacity,transform]">
+             className="mt-[1.6rem] text-right portrait:text-center text-[1.125rem] portrait:text-[.625rem] font-n15eDemiBold tracking-widest portrait:absolute portrait:right-[1.5rem] portrait:bottom-0 portrait:writing-rl transition-[opacity,transform]">
             {showLabel}
         </div>
     </div>

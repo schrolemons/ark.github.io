@@ -1,4 +1,4 @@
-import React, {useEffect, useState, useRef} from "react";
+import {useEffect} from "react";
 import {useStore} from "@nanostores/react"
 import type {HeroActionButtonProps} from "../../_types/RootPageViews.ts"
 import {viewIndex} from "../../components/store/rootLayoutStore.ts"
@@ -6,8 +6,8 @@ import {directions} from "../../components/store/lineDecoratorStore"
 import arknightsConfig from "../../../arknights.config.tsx";
 import PortraitBottomGradientMask from "../../components/PortraitBottomGradientMask";
 import {readyToTouch} from "../../components/store/rootLayoutStore.ts"
-import Hls from 'hls.js';
-import { useMobileLayout } from '../../components/useMobileLayout';
+import HomeVideo from "./components/HomeVideo";
+import "./Home.css";
 
 function HeroActionButton({icon, label, subLabel, target, href, className}: HeroActionButtonProps) {
     return <a target={target ?? "_blank"} href={href}
@@ -21,123 +21,23 @@ function HeroActionButton({icon, label, subLabel, target, href, className}: Hero
 }
 
 export default function Index() {
-    const mobile = useMobileLayout();
     const {title, subtitle, url, copyright} = arknightsConfig.rootPage.INDEX
     const $viewIndex = useStore(viewIndex)
     const $readyToTouch = useStore(readyToTouch)
-    const [active, setActive] = useState($viewIndex === 0)
-    const [videoLoaded, setVideoLoaded] = useState(false);
-    const [showLeftMask, setShowLeftMask] = useState(false);
-    const [showRightMask, setShowRightMask] = useState(false);
-    const videoRef = useRef<HTMLVideoElement>(null);
-    const [hls, setHls] = useState<Hls | null>(null);
+    const active = $viewIndex === 0 && $readyToTouch;
 
     useEffect(() => {
-        if (videoRef.current) {
-            if (Hls.isSupported()) {
-                const newHls = new Hls();
-                newHls.loadSource('/videos/PV04_landscape/PV04_landscape.m3u8');
-                newHls.attachMedia(videoRef.current);
-                newHls.on(Hls.Events.MANIFEST_PARSED, () => {
-                    setVideoLoaded(true);
-                    if ($viewIndex === 0 && $readyToTouch) {
-                        videoRef.current?.play();
-                    }
-                });
-                setHls(newHls);
-            } else if (videoRef.current.canPlayType('application/vnd.apple.mpegurl')) {
-                videoRef.current.src = '/videos/PV04_landscape/PV04_landscape.m3u8';
-                videoRef.current.addEventListener('loadedmetadata', () => {
-                    setVideoLoaded(true);
-                    if ($viewIndex === 0 && $readyToTouch) {
-                        videoRef.current?.play();
-                    }
-                });
-            }
-        }
+        if (active) directions.set({top: false, right: true, bottom: true, left: false});
+    }, [active]);
 
-        return () => {
-            if (hls) {
-                hls.destroy();
-            }
-        };
-    }, []);
-
-    useEffect(() => {
-        const isActive = $viewIndex === 0 && $readyToTouch
-        const timers: ReturnType<typeof setTimeout>[] = [];
-        const schedule = (callback: () => void, delay: number) => timers.push(setTimeout(callback, delay));
-        if (isActive) {
-            directions.set({top: false, right: true, bottom: true, left: false})
-            videoRef.current?.play();
-            
-            // 启动遮罩周期性显示/隐藏
-            const maskCycle = () => {
-                // 显示遮罩
-                setShowLeftMask(true);
-                schedule(() => {
-                    setShowRightMask(true);
-                }, 150);
-                
-                // 2秒后隐藏遮罩
-                schedule(() => {
-                    setShowLeftMask(false);
-                    schedule(() => {
-                        setShowRightMask(false);
-                    }, 150);
-                    
-                    // 5秒后再次显示遮罩，形成循环
-                    schedule(maskCycle, 5000);
-                }, 2000);
-            };
-            
-            // 开始循环
-            if (!mobile) maskCycle();
-            else { setShowLeftMask(false); setShowRightMask(false); }
-            
-        } else {
-            videoRef.current?.pause();
-            // 重置遮罩状态
-            setShowLeftMask(false);
-            setShowRightMask(false);
-        }
-        setActive(isActive)
-        
-        // 清理函数
-        return () => {
-            timers.forEach(clearTimeout);
-        };
-    }, [$viewIndex, $readyToTouch, mobile])
-    // TODO: 使用m3u8
-    return <div className={"home-view w-[100vw] max-w-[180rem] h-full absolute top-0 right-0 bottom-0 left-0 z-[2]"
-        + " transition-opacity duration-100"}>
-        <div className={"w-full h-full absolute top-0 left-0 bg-index bg-center bg-cover bg-no-repeat"
-            + " transition-opacity duration-1000"}/>
-        <video
-            ref={videoRef}
-            className={`absolute top-0 left-0 w-full object-cover transition-opacity duration-1000 ${videoLoaded ? 'opacity-100' : 'opacity-0'}`}
-            style={{ 
-                height: 'calc(100vh + (100vh * 2.35 / 16 * 9 - 100vh) * 1.2)', // 官网使用的缩放比会更大一些 所以在计算基础上继续增加了1.2倍的缩放
-                objectPosition: '50% 0%',
-                transform: 'translateY(calc((100vh * 2.35 / 16 * 9 - 100vh) * 1.2 / -2))'
-            }}
-            loop 
-            muted 
-            playsInline
-        />
-        {/* TODO: <canvas> */}
-        <div className={"w-[52.5rem] portrait:w-[18.75rem] h-[60.75rem] portrait:h-[12rem] absolute left-0 bottom-0 bg-mask-block portrait:bg-mask-block-m bg-[auto_110%] portrait:bg-[auto_100%] bg-[100%_0] transition-opacity duration-[.6s] ease-linear "
-            + (active && showLeftMask ? "opacity-[.78]" : "opacity-0")}/>
-        <div className={"w-[52.5rem] portrait:w-[5.75rem] h-[60.75rem] portrait:h-[12rem] absolute left-full bottom-0 bg-mask-block portrait:bg-mask-block-m bg-[auto_110%] portrait:bg-[auto_100%] bg-no-repeat translate-x-[-14.75rem] portrait:translate-x-[-3.75rem] transition-opacity duration-[.6s] ease-linear "
-            + (active && showRightMask ? "opacity-25" : "opacity-0")}/>
+    return <div className="home-view w-[100vw] max-w-[180rem] h-full absolute inset-0 z-[2]">
+        <HomeVideo active={active} />
         <PortraitBottomGradientMask/>
         <div className="home-mobile-heading">
             <p>THE ARK FROM THE NINTH EDGE</p>
             <h1><span>{title?.split(':')[0]}</span><span>:{title?.split(':').slice(1).join(':')}</span></h1>
             <div>第九边缘 · 方舟</div>
         </div>
-        <div className={"absolute left-[4.5rem] portrait:left-[2rem] bottom-[2.75rem] portrait:bottom-[3rem]"
-            + " transition-transform duration-1000"}/>
         <div className={"home-title absolute left-[4.5rem] portrait:left-[2rem] bottom-[2.75rem] portrait:bottom-[3rem] transition-transform duration-1000 "
             + (active ? "translate-y-0" : "translate-y-[11.5rem]")}>
             <div className={"flex"}>
@@ -156,11 +56,6 @@ export default function Index() {
             arknightsConfig?.rootPage?.INDEX?.heroActions.map((props, index) =>
                 <HeroActionButton key={index} {...props} />)
         }</div>
-        <div className={"w-[10.5rem] portrait:w-[5.75rem] absolute"
-            + " portrait:top-[9.25rem] right-[3rem] portrait:right-0 bottom-[5.625rem] portrait:bottom-auto"
-            + " flex items-center justify-between portrait:justify-center"}>
-            {/* TODO: 扫码下载、适龄提示 */}
-        </div>
         <div className="home-mobile-footer">
             <span>© SCHNIE</span>
             <a href="#information" target="_self">向上滑动探索</a>

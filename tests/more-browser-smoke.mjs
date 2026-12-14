@@ -5,30 +5,72 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 await page.addInitScript(() => localStorage.setItem('schnie.identity.v1', '{"version":1,"kind":"guest"}'));
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
+await page.route('https://github.com/**', route=>route.abort());
 await page.goto((process.env.TEST_URL || 'http://127.0.0.1:4321/') + '#more');
 await page.waitForTimeout(4000);
 await page.locator('[data-more-page]').waitFor();
-assert.ok(await page.getByText('PROJECT ARCHIVE', { exact: true }).count() >= 1);
-assert.ok(await page.getByText('SYSTEM STATUS', { exact: true }).count() >= 1);
-assert.equal(await page.locator('[data-more-page] article').count(), 3);
-for (const stat of ['project-records', 'operator-records', 'world-entries', 'information-records', 'navigation-sections']) {
-  assert.match(await page.locator(`[data-stat="${stat}"]`).innerText(), stat === 'project-records' ? /^\d{2} RECORDS$/ : /^\d{2}$/);
-}
+assert.equal(await page.locator('.more-links a').count(), 3);
+assert.equal(await page.locator('.more-counts a').count(), 3);
+assert.equal(await page.locator('[data-stat="project-records"] strong').innerText(),'3');
+assert.equal(await page.locator('[data-stat="navigation-sections"] strong').innerText(),'6');
+assert.equal(await page.getByRole('group',{name:'自动统计'}).locator('strong').count(),5);
+assert.ok(await page.locator('.more-counts strong').evaluateAll(items=>items.every(el=>
+  /^\d+$/.test(el.textContent) && getComputedStyle(el).color===getComputedStyle(document.querySelector('.more-legend')).color
+  && getComputedStyle(el).color!==getComputedStyle(document.querySelector('.more-status time')).color
+)));
+assert.match(await page.locator('.more-status time').innerText(),/^\d{4}\.\d{2}\.\d{2}$/);
+await page.getByText('站点在线').waitFor();
+await page.context().setOffline(true);
+await page.getByText('站点离线').waitFor();
+await page.context().setOffline(false);
+await page.getByText('站点在线').waitFor();
+assert.equal(await page.locator('#more-footer').isVisible(), false);
+assert.equal(await page.locator('#more-footer a').count(), 4);
 await page.screenshot({ path: '.screens/more-page-final.png' });
 await page.getByRole('link', { name: '模板仓库 - REPOSITORY' }).click();
 await page.waitForURL('**/#more/repository');
-assert.equal(await page.getByText('SELECTED // REPOSITORY', { exact: true }).count(), 1);
+assert.equal(await page.locator('.more-links a[aria-current]').getAttribute('aria-label'), '模板仓库 - REPOSITORY');
 await page.mouse.wheel(0, 800);
 await page.waitForTimeout(1000);
-assert.equal(await page.getByText('END OF ARCHIVE', { exact: true }).count(), 1);
+assert.equal(await page.locator('#more-footer').isVisible(), true);
 await page.screenshot({ path: '.screens/more-footer-final.png' });
+await page.locator('#more-footer a').first().focus();
+await page.keyboard.press('Escape');
+await page.locator('#more-footer').waitFor({state:'hidden'});
+assert.equal(await page.locator('[aria-controls="more-footer"]').evaluate(el=>el===document.activeElement),true);
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto((process.env.TEST_URL || 'http://127.0.0.1:4321/') + '#more/author_profile');
 await page.waitForTimeout(2500);
-const bounds = await page.locator('[data-more-page] main').boundingBox();
+const bounds = await page.locator('.more-scene').boundingBox();
 assert.ok(bounds && bounds.width <= 390);
-assert.equal(await page.getByText('SELECTED // AUTHOR PROFILE', { exact: true }).count(), 1);
+assert.equal(await page.locator('.more-links a[aria-current]').getAttribute('aria-label'), '作者主页 - AUTHOR PROFILE');
 await page.screenshot({ path: '.screens/more-mobile-final.png' });
+for (const [width,height] of [[320,568],[844,390],[1024,600]]) {
+  await page.setViewportSize({width,height});
+  await page.waitForTimeout(700);
+  const status = await page.locator('.more-status').boundingBox();
+  assert.ok(status.y>70 && status.y+status.height<height);
+  assert.ok(await page.locator('.more-counts').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.screenshot({path:'.screens/more-stats-'+width+'.png'});
+}
+await page.locator('[aria-controls="more-footer"]').click();
+await page.waitForTimeout(750);
+assert.ok((await page.locator('.more-links').boundingBox()).y > 76);
+assert.ok((await page.locator('.more-counts').boundingBox()).y > 76);
+await page.screenshot({path:'.screens/more-tablet-footer.png'});
+await page.emulateMedia({reducedMotion:'reduce'});
+await page.route('**/world/breaking-news.json',async route=>{
+  const groups = await (await route.fetch()).json();
+  await route.fulfill({json:groups.map((group,i)=>({...group,totalCount:[20,8,3][i]}))});
+},{times:1});
+await page.reload();
+await page.locator('.more-counts a[href="#information"] strong').filter({hasText:/^31$/}).waitFor();
+assert.equal(await page.locator('.more-counts strong').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+await page.route('**/world/breaking-news.json',route=>route.abort());
+await page.reload();
+await page.locator('.boot-screen').waitFor({state:'hidden'});
+assert.equal(await page.locator('.more-counts a[href="#information"] strong').textContent(),'—');
+assert.equal(await page.locator('.more-counts strong').count(),5);
 assert.deepEqual(errors, []);
 console.log('PASS More archive desktop, deep link, footer and mobile layout');
 await browser.close();

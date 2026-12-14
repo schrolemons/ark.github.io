@@ -24,7 +24,7 @@ try {
   await change('index',1,0,-1);
   assert.equal(await page.locator('.home-mobile-footer a span').count(),0);
   assert.equal(await page.locator('.home-mobile-footer a').evaluate(el=>getComputedStyle(el).animationName),'mobile-explore-pulse');
-  assert.equal(await page.locator('.home-view > .bg-mask-block').first().evaluate(el=>getComputedStyle(el).display),'none');
+  assert.equal(await page.locator('.home-view > .bg-mask-block').count(),0);
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.evaluate(()=>location.hash='#information');await page.waitForTimeout(100);
   assert.equal(await page.locator('.root-view[data-section="0"]').evaluate(el=>getComputedStyle(el).opacity),'0');

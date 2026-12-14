@@ -3,6 +3,8 @@ import {IconSocial, IconSound, IconUser} from "../SvgIcons";
 import {useStore} from "@nanostores/react";
 import {isOwnerInfoOpen} from "../store/rootLayoutStore.ts";
 import arknightsConfig from "../../../arknights.config";
+import {identity} from "../store/identityStore";
+import {specialIdentity} from "../../utils/identity";
 import {copyCurrentLink} from "../../utils/clipboard";
 
 const ActiveColor = "#ffd700"
@@ -40,76 +42,55 @@ export function Share() {
 
 export function Sound() {
     const [active, setActive] = useState(arknightsConfig?.bgm?.autoplay ?? false)
-    const [volume, setVolume] = useState(active ? 1 : 0)
-    const audioRef = useRef<HTMLAudioElement>(null)
-    const lastTapRef = useRef<number>(0)
-    const [isFading, setIsFading] = useState(false);
-    const fadeIntervalRef = useRef<number | null>(null);
-
+    const audioRef = useRef<HTMLAudioElement>(null);
     useEffect(() => {
-        if (audioRef.current) {
-            const audio = audioRef.current;
-            active ? audioRef.current.play().catch(console.error) : audioRef.current.pause()
+        const audio = audioRef.current;
+        if (!audio) return;
+        let cancelled = false;
+        if (active) {
+            if (audio.paused) audio.volume = 0;
+            audio.play().catch(() => { if (!cancelled) setActive(false); });
+        } else if (audio.paused) return;
 
-            const handleFade = (targetVolume: number) => {
-                setIsFading(true);
-                if (fadeIntervalRef.current) clearInterval(fadeIntervalRef.current);
-
-                fadeIntervalRef.current = setInterval(() => {
-                    if ((targetVolume === 1 && audio.volume < 1) || (targetVolume === 0 && audio.volume > 0)) {
-                        audio.volume = Math.max(0, Math.min(1, audio.volume + (targetVolume === 1 ? 0.25 : -0.25)));
-                        setVolume(audio.volume);
-                    } else {
-                        if (fadeIntervalRef.current) clearInterval(fadeIntervalRef.current);
-                        setIsFading(false);
-                        if (targetVolume === 0) audio.pause();
-                    }
-                }, 100) as unknown as number;
-            };
-
-            if (active) {
-                audio.play().catch(e => console.error(e));
-                handleFade(1);
-            } else {
-                handleFade(0);
+        const timer = window.setInterval(() => {
+            audio.volume = Math.max(0, Math.min(1, audio.volume + (active ? .25 : -.25)));
+            if (audio.volume === (active ? 1 : 0)) {
+                window.clearInterval(timer);
+                if (!active) audio.pause();
             }
-        }
-        return () => {
-            if (fadeIntervalRef.current) clearInterval(fadeIntervalRef.current);
-        };
+        }, 100);
+        return () => { cancelled = true; window.clearInterval(timer); };
     }, [active]);
 
-    const handleInteraction = (event: React.MouseEvent | React.TouchEvent) => {
-        if (!isFading) {
-            setActive(!active)
-        }
-        event.preventDefault();
-        const now = Date.now();
-        if (now - lastTapRef.current > 500) {
-            lastTapRef.current = now;
-            setActive(!active);
-        }
-    }
-
-    return <div
-        className={BoxClassName}
-        onClick={handleInteraction}
-        onTouchStart={handleInteraction}
-        role="button"
-        tabIndex={0}
-    >
+    return <button type="button" className={BoxClassName} aria-label="背景音乐" aria-pressed={active}
+        onClick={() => setActive(value => !value)}>
         <IconSound className={SvgClassName} style={{
             color: active ? ActiveColor : InactiveColor,
             transition: "transform .3s",
             transform: `scaleY(${active ? 1 : .5})`,
         }}/>
-        <audio ref={audioRef} src={arknightsConfig?.bgm?.src ?? `${import.meta.env.BASE_URL}audios/bgm.mp3`} loop={arknightsConfig?.bgm?.loop ?? false}/>
-    </div>
+        <audio preload="none" ref={audioRef} src={arknightsConfig?.bgm?.src ?? `${import.meta.env.BASE_URL}audios/bgm.mp3`} loop={arknightsConfig?.bgm?.loop ?? false}/>
+    </button>
+}
+
+export function Nickname() {
+    const user = useStore(identity);
+    if (user?.kind !== 'member') return null;
+    const special = specialIdentity(user.name);
+    return <button type="button" className="passport-nickname" data-special={Boolean(special)}
+        aria-haspopup="dialog" aria-controls="owner-passport" aria-description="打开个人通行证"
+        onClick={() => isOwnerInfoOpen.set(true)}>
+        {!special && <span>同行者</span>}
+        <strong dir="auto">{special?.name ?? user.name}</strong>
+        {special && <small>{special.english}</small>}
+    </button>
 }
 
 export function OwnerInfo() {
-    const $isOwnerInfoOpen = useStore(isOwnerInfoOpen)
-    return <button type="button" aria-label="打开个人通行证" aria-expanded={$isOwnerInfoOpen} aria-controls="owner-passport" className={BoxClassName} onClick={() => isOwnerInfoOpen.set(!$isOwnerInfoOpen)}>
-        <IconUser className={SvgClassName} style={{color: $isOwnerInfoOpen ? ActiveColor : InactiveColor}}/>
+    const open = useStore(isOwnerInfoOpen);
+    return <button type="button" aria-label="打开个人通行证" aria-haspopup="dialog"
+        aria-expanded={open} aria-controls="owner-passport" className={BoxClassName}
+        onClick={() => isOwnerInfoOpen.set(true)}>
+        <IconUser className={SvgClassName} style={{color: open ? ActiveColor : InactiveColor}} aria-hidden="true" />
     </button>
 }

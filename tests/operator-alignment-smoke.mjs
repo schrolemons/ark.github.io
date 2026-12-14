@@ -30,11 +30,11 @@ try {
   console.log(`PASS ${viewport.width}: all four figures and silhouettes share visible center, top and bottom within 2px`);
  }
  await page.getByRole('button',{name:'打开个人通行证'}).click();
- await page.locator('.owner-overlay[data-open="true"]').waitFor();
- const animation=await page.locator('.passport-stripe').first().evaluate(async el=>{
-  const points=[];let last=performance.now();
-  for(let i=0;i<45;i++){await new Promise(requestAnimationFrame);const now=performance.now();points.push({dt:now-last,x:new DOMMatrixReadOnly(getComputedStyle(el,'::after').transform).m41});last=now;}
-  return {distinct:new Set(points.map(p=>p.x)).size,frames:points.length,medianFrameMs:points.map(p=>p.dt).sort((a,b)=>a-b)[22]};
- });
- assert.ok(animation.distinct>20,JSON.stringify(animation));console.log('PASS moving light strip',animation);
+ await page.locator('#owner-passport[open]').waitFor();
+ const emblem=page.locator('.passport-emblem');
+ await emblem.evaluate(el=>el.decode());
+ assert.ok(await emblem.evaluate(el=>el.naturalWidth>0));
+ await page.keyboard.press('Escape');
+ await page.locator('#owner-passport').waitFor({state:'hidden'});
+ console.log('PASS passport emblem and dismissal');
 } finally {await browser.close();}
