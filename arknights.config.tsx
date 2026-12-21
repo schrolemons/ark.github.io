@@ -122,7 +122,7 @@ export default {
             date: "2026 // 03 / 22",
             url: "HTTPS://ARK.SCH-NIE.COM/world",
             href: base + "world/",
-            image: base + "info-swiper/world.jpg",
+            image: base + "info-swiper/World.jpg",
           },
           {
             title: "角色诞生",

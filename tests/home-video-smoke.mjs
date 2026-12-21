@@ -39,9 +39,19 @@ try {
   await mobile.waitForTimeout(1800);
   assert.equal(await mobile.locator('.home-view video').evaluate(el=>el.currentSrc),'');
   await mobile.getByRole('button',{name:'播放背景视频'}).click();
-  await expectPlayback(mobile,2560);
+  await expectPlayback(mobile,1600);
+  assert.ok(await mobile.locator('.home-view video').evaluate(el=>el.currentSrc.endsWith('/hero-mobile.mp4')));
+  await mobile.setViewportSize({width:1440,height:900});
+  await expectPlayback(mobile,1600);
   await mobile.close();
   console.log('PASS mobile reduced motion and opt-in playback');
+
+  const fallback = await open(390,844,'reduce');
+  await fallback.route('**/hero-mobile.mp4', route => route.abort());
+  await fallback.getByRole('button',{name:'播放背景视频'}).click();
+  await expectPlayback(fallback,2560);
+  await fallback.close();
+  console.log('PASS mobile video fallback');
 
   const large = await open(2560,1440);
   await expectPlayback(large,3840);

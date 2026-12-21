@@ -24,6 +24,9 @@ try {
     await page.waitForURL('**/#information/world_view?slide=Help_Documentation');
     await next.press('Space');
     await page.waitForURL('**/#information/world_view?slide=The_Ninth_World');
+    const images = page.locator('.information-swiper img');
+    assert.equal(await images.count(), 3);
+    await images.evaluateAll(nodes => Promise.all(nodes.map(img => img.decode())));
     const events = page.getByRole('button', {name: '事件', exact: true});
     await events.press('Enter');
     await page.waitForURL('**/#information/events?slide=The_Ninth_World');
