@@ -31,3 +31,16 @@
 - `#information/events?slide=The_Ninth_World`
 
 有英文名称或 ID 时优先使用英文，空格替换为下划线。轮播自动前进使用替换历史记录，避免每次自动切图都增加一条后退记录。
+
+## 媒体资源检查
+
+- 在区分文件名大小写的环境中运行 `node tests/information-smoke.mjs`，检查三张情报轮播图都能解码。
+- `node tests/home-video-smoke.mjs` 同时验证 1024px 及以下窗口首次播放选择移动视频、调整窗口时复用视频、移动文件加载失败时回退到桌面 MP4。
+- 设计源文件保存在 `design/originals/`，只将网页使用的版本放入 `public/`。更新桌面视频后，可在仓库根目录重新生成移动版。
+
+```sh
+ffmpeg -i public/videos/PV04_landscape/hero.mp4 -an \
+  -vf "fps=30,scale=1600:-2:flags=lanczos,setsar=1" \
+  -c:v libx264 -crf 20 -threads 4 -preset medium -pix_fmt yuv420p -movflags +faststart \
+  public/videos/PV04_landscape/hero-mobile.mp4
+```

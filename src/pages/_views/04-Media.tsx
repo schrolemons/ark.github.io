@@ -36,7 +36,7 @@ const CATEGORIES: CategoryData[] = [
     id: "visual_archive",
     en: "VISUAL ARCHIVE",
     cn: "插画珍藏",
-    bg:"/images/04-media/gallery/2-2.png",
+    bg:"/images/04-media/gallery/2-2.webp",
     info:"展示来自 [OPERATOR-RUIFOX] 所描绘的世界。\n" +
         "画廊可以记载这些作品的痕迹，但在这之前，它们均已被安稳地留存在了一个温暖的地方。",
     desc: "来自项目：万界相遇\nHTTPS://ARK.SCH-NIE.COM/#media",
@@ -54,7 +54,7 @@ const CATEGORIES: CategoryData[] = [
     id: "Query_matrix",
     en: "QUERY MATRIX",
     cn: "问题集合",
-    bg:"/images/04-media/be.png",
+    bg:"/images/04-media/be.webp",
     info:"第九边缘标准化认知测试，及其他“协作者”上传的测试。\n" +
         "结合第九边缘的世界观、自然观、价值观所制定的测试题合集。",
     desc: "来自项目：生涅接口\nhttps://zero.sch-nie.com/categories/tests/",

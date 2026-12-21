@@ -6,6 +6,7 @@ import {isNavMenuOpen, isOwnerInfoOpen} from '../../../components/store/rootLayo
 const base = '/videos/PV04_landscape/';
 const original = base + 'PV04_landscape.m3u8';
 const enhanced = base + 'hero.mp4';
+const mobile = base + 'hero-mobile.mp4';
 const motionQuery = '(prefers-reduced-motion: reduce)';
 
 export default function HomeVideo({active}: {active: boolean}) {
@@ -16,7 +17,7 @@ export default function HomeVideo({active}: {active: boolean}) {
     const passport = useStore(isOwnerInfoOpen);
     const [paused, setPaused] = useState(() => matchMedia(motionQuery).matches);
     const [visible, setVisible] = useState(!document.hidden);
-    const [source, setSource] = useState<'original' | 'enhanced' | 'failed'>();
+    const [source, setSource] = useState<'original' | 'enhanced' | 'mobile' | 'failed'>();
     const [ready, setReady] = useState(false);
     const playing = active && user && !dialog && !menu && !passport && visible && !paused;
 
@@ -37,7 +38,8 @@ export default function HomeVideo({active}: {active: boolean}) {
         if (!playing || source) return;
         const large = matchMedia('(min-width: 1025px) and (orientation: landscape)').matches &&
             (innerWidth * devicePixelRatio > 2560 || innerHeight * devicePixelRatio > 1096);
-        setSource(large ? 'original' : 'enhanced');
+        const compact = matchMedia('(max-width: 1024px)').matches;
+        setSource(compact ? 'mobile' : large ? 'original' : 'enhanced');
     }, [playing, source]);
 
     useEffect(() => {
@@ -48,11 +50,11 @@ export default function HomeVideo({active}: {active: boolean}) {
         const fallback = () => {
             if (cancelled) return;
             setReady(false);
-            setSource(source === 'original' ? 'enhanced' : 'failed');
+            setSource(source === 'enhanced' ? 'failed' : 'enhanced');
         };
         el.addEventListener('error', fallback);
-        if (source === 'enhanced') {
-            el.src = enhanced;
+        if (source !== 'original') {
+            el.src = source === 'mobile' ? mobile : enhanced;
         } else {
             import('hls.js').then(({default: Hls}) => {
                 if (cancelled) return;

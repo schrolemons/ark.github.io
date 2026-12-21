@@ -8,7 +8,7 @@ import './GalleryDetails.css';
 
 const galleryData = [
   { id: '01', year: '2026', title: 'Starry Sky', src: '/images/04-media/gallery/2-1.png', desc: 'The Starry Sky and the Soul' },
-  { id: '02', year: '2025', title: 'meadow', src: '/images/04-media/gallery/2-2.png', desc: 'A View from the Meadow' },
+  { id: '02', year: '2025', title: 'meadow', src: '/images/04-media/gallery/2-2.webp', desc: 'A View from the Meadow' },
   { id: '03', year: '2026', title: 'sea', src: '/images/04-media/gallery/2-3.png', desc: 'A View from the Sea' },
 ];
 export default function GalleryDetails({ onBack, active = false }: {onBack?: () => void; active?: boolean}) {
