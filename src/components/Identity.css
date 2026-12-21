@@ -9,16 +9,16 @@ html[data-identity-pending="true"] body::before {
 }
 .identity-atmosphere {
   position: fixed; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, #06121c22 10%, #060d1770 44%, #070e18ee 72%, #070c13 100%),
+  background: linear-gradient(90deg, #06121c22 10%, #060d1759 44%, #070e18ee 68%, #070c13 100%),
               linear-gradient(0deg, #03090fb3, transparent 40%),
               url('/images/ark-poster.webp') 39% center / cover;
 }
 .identity-dialog {
-  position: relative; width: clamp(300px, 23vw, 370px); max-width: 100%;
+  position: relative; width: clamp(310px, 24vw, 390px); max-width: 100%;
   margin: auto 0 auto auto; outline: none;
 }
 .identity-signature { display: block; width: 138px; margin: 0 0 36px -4px; }
-.identity-dialog h1 { margin: 0 0 16px; font-weight: 400; font-size: 19px; letter-spacing: .06em; }
+.identity-dialog h1 { margin: 0 0 16px; font-weight: 400; font-size: clamp(20px, 1.5vw, 24px); letter-spacing: .06em; }
 .identity-name-field { position: relative; }
 .identity-name-field input {
   display: block; width: 100%; height: 48px; padding: 0 48px 0 0; background: transparent;
@@ -33,10 +33,14 @@ html[data-identity-pending="true"] body::before {
   width: 44px; height: 44px; color: #ffd700; font: 24px/1 sans-serif;
 }
 .identity-error { font-size: 12px; min-height: 24px; color: #ffc2a9; padding-top: 5px; }
-.identity-options { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #d0d8df; }
-.identity-guest span { margin-left: 12px; font: 16px/1 sans-serif; }
+.identity-options { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #dce4eb; }
+.identity-guest span { margin-left: 12px; font: 18px/1 sans-serif; color: #e6ca81; display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .identity-guest span { transition: transform .2s; }
+  .identity-guest:is(:hover, :focus-visible) span { transform: translateX(5px); }
+}
 .identity-dialog button:hover { color: #ffdb75; }
-.identity-dialog footer { margin-top: 36px; color: #9daab4; font-size: 11px; }
+.identity-dialog footer { margin-top: 36px; color: #acb8c3; font-size: 12px; }
 .site-header .site-brand {
   display: flex; align-items: center; gap: 32px;
   width: auto; max-width: none; min-width: 0; flex: 1; padding-right: 18px;
@@ -106,7 +110,7 @@ html[data-identity-pending="true"] body::before {
   }
   .identity-dialog { margin: auto auto 0; width: min(100%, 390px); }
   .identity-signature { width: 112px; margin-bottom: 18px; }
-  .identity-dialog h1 { font-size: 17px; margin-bottom: 10px; }
+  .identity-dialog h1 { font-size: 19px; margin-bottom: 10px; }
   .identity-dialog footer { margin-top: 20px; }
 }
 @media (max-height: 590px) {
@@ -114,7 +118,7 @@ html[data-identity-pending="true"] body::before {
   .identity-dialog { width: min(42vw, 300px); }
   .identity-signature { width: 98px; margin-bottom: 8px; }
   .identity-dialog h1 { margin-bottom: 4px; font-size: 16px; }
-  .identity-dialog footer { margin-top: 8px; }
+  .identity-dialog footer { margin-top: 8px; font-size: 11px; }
 }
 @media (max-width: 480px) and (max-height: 590px) {
   .identity-dialog { width: 100%; }

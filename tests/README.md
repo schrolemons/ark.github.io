@@ -8,6 +8,7 @@
 
 - `node tests/mobile-refresh-smoke.mjs`：检查四名角色的立绘与半透明简介同屏、遮罩无侧缝、手机设定详情与首尾切换、触摸滚动边界、About 分类切换条、末页三个链接等高校验及独立页脚停顿，并截图验证 320/390/430/768/844px 布局与减少动态效果偏好。
 - `node tests/home-video-smoke.mjs`检查桌面和手机的视频选源、减少动态效果、手动播放、离页暂停、背景音乐键盘操作和滚动提示跳转。
+- `node tests/information-smoke.mjs`检查桌面、手机竖屏和横屏的轮播首尾切换、键盘操作、分类链接及图片标题避让。
 - `node tests/more-browser-smoke.mjs`检查末页链接、选中状态、页脚展开、Esc收起和手机布局。
 - `node tests/world-pointer-smoke.mjs`：真实鼠标移动验证桌面概览和详情粒子排斥、移出复位与离页清理。
 - `node tests/operator-motion-smoke.mjs`：验证手机与桌面立绘从右向左进入、旧角色退场时尺寸和纵向位置稳定、返回人物页重播及减少动态效果偏好。

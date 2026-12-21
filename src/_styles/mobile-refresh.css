@@ -93,10 +93,10 @@
   }
   #root-page-views .hero-actions > a + a { border-left: 1px solid var(--mobile-line); padding-left: 13px; }
   #root-page-views .hero-actions > a > div:first-child { width: 19px; height: 19px; margin: 0; color: var(--mobile-accent); }
-  #root-page-views .hero-actions > a > div:last-child > div:first-child { font-size: 11px; line-height: 1.3; }
-  #root-page-views .hero-actions > a > div:last-child > div:last-child { font-size: 8px; line-height: 1.5; }
-  #root-page-views .home-mobile-footer { left: 22px; right: 22px; bottom: 22px; font-size: 9px; color: #a1aaad; }
-  #root-page-views .home-mobile-footer a { display: flex; align-items: center; pointer-events: auto; min-height: 28px; font-size: 10px; letter-spacing: .08em; color: var(--mobile-accent); animation: mobile-explore-pulse 2.2s ease-in-out infinite; }
+  #root-page-views .hero-actions > a > div:last-child > div:first-child { font-size: 12px; line-height: 1.3; }
+  #root-page-views .hero-actions > a > div:last-child > div:last-child { font-size: 9px; line-height: 1.5; opacity: .8; }
+  #root-page-views .home-mobile-footer { left: 22px; right: 22px; bottom: 14px; align-items: center; font-size: 10px; color: #a1aaad; }
+  #root-page-views .home-mobile-footer a { display: flex; align-items: center; pointer-events: auto; min-height: 36px; font-size: 11px; letter-spacing: .08em; color: var(--mobile-accent); animation: mobile-explore-pulse 2.2s ease-in-out infinite; }
 
   /* Character, name and biography form one composition instead of stacked cards. */
   #root-page-views .operator-view { padding: 0; background: #101315; }
@@ -226,14 +226,14 @@
   #root-page-views .media-categories { order: 0; }
   #root-page-views .media-categories h2 { display: none; }
   #root-page-views .media-categories > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; border: 0; margin: 0 0 24px; }
-  #root-page-views .media-categories > div > button { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; position: relative; width: auto; min-width: 0; height: 52px; min-height: 44px; margin: 0; padding: 0 0 10px; border: 0; background: transparent !important; color: #b5b1a7; }
+  #root-page-views .media-categories > div > button { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; position: relative; width: auto; min-width: 0; height: 52px; min-height: 44px; margin: 0; padding: 0 0 10px; border: 0; background: transparent !important; color: #d4d5d3; }
   #root-page-views .media-categories > div > button::before { content: attr(data-index); color: inherit; font: 9px/1.4 'Bender-Regular', monospace; letter-spacing: .14em; margin-bottom: 5px; }
   #root-page-views .media-categories > div > button[aria-pressed="true"] { color: var(--mobile-accent); border: 0; box-shadow: none; }
   #root-page-views .media-categories > div > button::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: #ffffff30; transition: background .2s; }
   #root-page-views .media-categories > div > button[aria-pressed="true"]::after { background: var(--mobile-accent); }
   #root-page-views .media-categories button > div { display: none; }
   #root-page-views .media-categories button > span { display: block; font-size: 0; color: inherit; letter-spacing: 0; }
-  #root-page-views .media-category-cn { display: block; font-size: 11px; line-height: 1.5; margin: 0; color: inherit; white-space: nowrap; }
+  #root-page-views .media-category-cn { display: block; font-size: 12px; line-height: 1.5; margin: 0; color: inherit; white-space: nowrap; }
   #root-page-views .media-categories button[aria-pressed="true"] .media-category-cn { color: var(--mobile-accent); }
   #root-page-views .media-artwork { display: none; }
   #root-page-views .media-description, #root-page-views .media-description > div { display: contents; }
@@ -244,7 +244,7 @@
   #root-page-views .media-visual { order: 4; padding: 0; border: 0; margin: 0 0 18px; }
   #root-page-views .media-visual p { color: #e0ddd4; font-size: 13px; line-height: 1.85; letter-spacing: 0; }
   #root-page-views .media-visual p span { color: var(--mobile-accent) !important; }
-  #root-page-views .media-description .media-project-source { order: 5; font-size: 10px; line-height: 1.8; color: #bdb9ae; letter-spacing: 0; padding-top: 12px; border-top: 1px solid var(--mobile-line); animation: none; }
+  #root-page-views .media-description .media-project-source { order: 5; font-size: 11px; line-height: 1.8; color: #cbd0cf; letter-spacing: 0; padding-top: 12px; border-top: 1px solid var(--mobile-line); animation: none; }
   #root-page-views .media-description .media-project-action { order: 6; margin-top: 18px; animation: none; }
   #root-page-views .media-description button { width: 100%; height: 46px; min-height: 46px; padding: 10px 16px; background: var(--mobile-accent) !important; color: #151b1e; }
   #root-page-views .media-description button > div:first-child { flex-direction: row; align-items: center; gap: 14px; }
@@ -260,7 +260,8 @@
   #root-page-views .hero-actions { left: 18px !important; right: 18px !important; }
   #root-page-views .hero-actions > a { padding-left: 4px; }
   #root-page-views .hero-actions > a + a { padding-left: 9px; }
-  #root-page-views .hero-actions > a > div:last-child > div:first-child { font-size: 10px; }
+  #root-page-views .hero-actions > a > div:last-child > div:first-child { font-size: 11px; }
+  #root-page-views .hero-actions > a > div:last-child > div:last-child { font-size: 8px; }
   #root-page-views .operator-info { margin-left: 18px; margin-right: 18px; padding-top: 265px; }
   #root-page-views .operator-biography { margin-inline: -18px; padding-inline: 18px; }
   #root-page-views .operator-biography .cn-name-display { font-size: 29px; }
@@ -268,7 +269,7 @@
   #root-page-views .world-overview-intro::before { font-size: 39px; }
   #root-page-views .media-content { padding-left: 18px; padding-right: 18px; }
   #root-page-views .media-categories h2 { font-size: 30px; }
-  #root-page-views .media-category-cn { font-size: 10px; }
+  #root-page-views .media-category-cn { font-size: 11px; }
   #root-page-views .media-artwork { width: calc(100% + 36px); margin-left: -18px; margin-right: -18px; }
 }
 

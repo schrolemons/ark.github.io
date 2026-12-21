@@ -8,6 +8,7 @@ import { Scrollbar, Autoplay } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/autoplay";
 import "swiper/css/scrollbar";
+import "./Information.css";
 import PortraitBottomGradientMask from "../../components/PortraitBottomGradientMask";
 import { IconArrow } from "../../components/SvgIcons";
 import type { BreakingNewsItemProps } from "../../_types/RootPageViews.ts";
@@ -21,16 +22,31 @@ import {
 
 const base = import.meta.env.BASE_URL;
 
-function SwiperInfo({ swiperIndex }: { swiperIndex: number }) {
+function SwiperInfo({ swiperIndex, swiper }: { swiperIndex: number; swiper: SwiperInstance | null }) {
   const swiperData = useMemo(
     () => arknightsConfig.rootPage.INFORMATION.swiper.data,
     []
   );
   const current = swiperData[swiperIndex];
+  const move = (step: number) => {
+    if (!swiper || swiper.destroyed) return;
+    swiper.autoplay?.stop();
+    swiper.slideTo((swiper.activeIndex + step + swiperData.length) % swiperData.length);
+  };
 
   return (
     <div className="information-summary w-[26.5rem] portrait:w-[unset] portrait:static absolute left-[3.875rem] bottom-[-1.875rem] overflow-hidden">
-      <div key={swiperIndex} className="flex flex-col">
+      {swiperData.length > 1 && (
+        <div className="information-controls">
+          <button type="button" aria-label="上一张情报图" onClick={() => move(-1)}>
+            <IconArrow className="rotate-180" />
+          </button>
+          <button type="button" aria-label="下一张情报图" onClick={() => move(1)}>
+            <IconArrow />
+          </button>
+        </div>
+      )}
+      <div key={swiperIndex} className="information-caption flex flex-col">
           {/* 标题和日期区 */}
           <div className="flex flex-col portrait:flex-col-reverse">
             <div className="font-benderRegular tracking-[1px] portrait:mt-[1rem]">
@@ -83,21 +99,21 @@ function BreakingNewsTag({
   onClick?: () => void;
 }) {
   return (
-    <div
-      {...{ onClick }}
+    <button type="button" aria-pressed={active}
+      onClick={onClick}
       className={`relative isolate w-[5.625rem] h-[1.25em] portrait:text-[1.25rem] font-bold pr-2 pl-[.125rem] mr-4 flex items-center cursor-pointer group
                 ${active ? "text-black" : "text-white hover:text-ark-blue"}`}
     >
       {/* 栏目切换保持即时稳定，不使用布局动画，避免移动端闪烁。 */}
       {active && (
-        <div className="absolute inset-0 bg-[#ffd700] z-0" />
+        <span className="absolute inset-0 bg-[#ffd700] z-0" />
       )}
       <span className="relative z-10">{label}</span>
       <IconArrow
         className={`relative z-10 w-[.4375rem] ml-auto flex-none pointer-events-none
                 ${active ? "opacity-100" : "opacity-0"}`}
       />
-    </div>
+    </button>
   );
 }
 
@@ -225,13 +241,12 @@ function BreakingNewsList() {
 
 
 
-function ImageSlide({ title, image, showClickHint = false }: { title: string; image: string; showClickHint?: boolean }) {
+function ImageSlide({ title, image }: { title: string; image: string }) {
   return (
     <div className="w-full h-full relative">
       <img src={image} alt={title} className="w-full h-full object-cover" />
 
-      <div className="absolute bottom-0 left-0 w-full h-[3.75rem] bg-black bg-opacity-30 mix-blend-overlay" />
-      <div className="absolute bottom-0 left-0 w-full h-[3.75rem] flex items-center justify-center">
+      <div aria-hidden="true" className="information-image-title bg-gradient-to-t from-black/60 to-transparent absolute bottom-0 left-0 w-full h-[3.75rem] flex items-center justify-center">
         <div className="text-[1.25rem] font-bold text-white">{title}</div>
       </div>
     </div>
@@ -256,8 +271,12 @@ function TextSlide({ title, subtitle }: { title: string; subtitle: string }) {
 
 function SwiperBody({
   setSwiperIndex,
+  swiper,
+  setSwiper,
   active,
 }: {
+  swiper: SwiperInstance | null;
+  setSwiper: (swiper: SwiperInstance) => void;
   setSwiperIndex: React.Dispatch<React.SetStateAction<number>>;
   active: boolean;
 }) {
@@ -266,14 +285,20 @@ function SwiperBody({
     []
   );
   const route = useHashRoute();
-  const [swiper, setSwiper] = useState<SwiperInstance | null>(null);
   const targetIndex = Math.max(0, data.findIndex(item => routeSegment(item.subtitle ?? item.title) === route.params.slide));
   useEffect(() => {
     if (route.section === 'information' && swiper && !swiper.destroyed && swiper.activeIndex !== targetIndex) swiper.slideTo(targetIndex);
   }, [swiper, targetIndex, route.section]);
   useEffect(() => {
     if (!swiper || swiper.destroyed) return;
-    if (active) swiper.autoplay?.start(); else swiper.autoplay?.stop();
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      if (active && !motion.matches) swiper.autoplay?.start();
+      else swiper.autoplay?.stop();
+    };
+    update();
+    motion.addEventListener('change', update);
+    return () => motion.removeEventListener('change', update);
   }, [swiper, active]);
 
   return (
@@ -305,10 +330,11 @@ function SwiperBody({
             <a
               target={href?.startsWith(base) ? "_self" : "_blank"}
               {...{ href }}
+              tabIndex={index === swiper?.activeIndex ? 0 : -1}
               className="block w-full h-full overflow-hidden"
             >
               {image ? (
-                <ImageSlide {...{ title, image }} showClickHint={index > 0} />
+                <ImageSlide {...{ title, image }} />
               ) : (
                 <TextSlide {...{ title, subtitle: subtitle ?? "" }} />
               )}
@@ -321,6 +347,7 @@ function SwiperBody({
 }
 
 export default function Information() {
+  const [swiper, setSwiper] = useState<SwiperInstance | null>(null);
   const [swiperIndex, setSwiperIndex] = useState(0);
   const $viewIndex = useStore(viewIndex);
   const $readyToTouch = useStore(readyToTouch);
@@ -340,7 +367,7 @@ export default function Information() {
     >
       <PortraitBottomGradientMask />
 
-      <SwiperBody {...{ setSwiperIndex, active }} />
+      <SwiperBody {...{ setSwiperIndex, swiper, setSwiper, active }} />
 
       <div
         className={`information-scrollbar w-[61rem] portrait:w-full h-[.5rem] portrait:h-[.375rem] portrait:pr-[5.75rem] absolute portrait:flex top-[56.375rem] portrait:top-[33.125rem] right-0 z-[4] transition-all duration-1000 delay-500
@@ -388,7 +415,7 @@ export default function Information() {
             <span>KEY INFORMATION</span>
           </div>
 
-          <SwiperInfo {...{ swiperIndex }} />
+          <SwiperInfo {...{ swiperIndex, swiper }} />
           <BreakingNewsList />
         </div>
       </div>
